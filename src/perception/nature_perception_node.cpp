@@ -214,7 +214,7 @@ int main(int argc, char *argv[]) {
 	grid.SetPersistentObstacles(persistent_obstacles);
 
 	double start_time = n->get_now_seconds();
-	nature::node::Rate rate(100.0);
+	nature::node::Rate rate(100.0, n);
   int nloops = 0;
 	while (nature::node::ok()){
 		double elapsed_time = (n->get_now_seconds()-start_time);

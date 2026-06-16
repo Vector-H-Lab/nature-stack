@@ -32,7 +32,22 @@ void NodeProxy::spin_some() {
     Rate::Rate(double hz) : rate_(hz) {
     }
 
+    Rate::Rate(double hz, std::shared_ptr<NodeProxy> node)
+      : rate_(hz),
+        clock_(node ? node->get_clock() : nullptr),
+        period_(rclcpp::Duration::from_seconds(1.0 / hz)) {
+    }
+
     void Rate::sleep() {
+      if (clock_ && clock_->ros_time_is_active()) {
+        auto now = clock_->now();
+        if (next_.nanoseconds() == 0 || next_ < now) {
+          next_ = now;  // first call, or we fell behind — restart from now
+        }
+        next_ = next_ + period_;
+        clock_->sleep_until(next_);
+        return;
+      }
       rate_.sleep();
     }
 

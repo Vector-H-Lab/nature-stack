@@ -78,10 +78,14 @@ namespace nature {
             ros::init(argc,argv,node_name);
         }
 
+        class NodeProxy;
+
         class Rate {
 
         public:
             Rate(double hz);
+            // ROS1's ros::Rate already follows sim time; node is ignored.
+            Rate(double hz, std::shared_ptr<NodeProxy> node) : Rate(hz) {}
             void sleep();
         private:
             ros::Rate rate_;
@@ -213,13 +217,23 @@ namespace nature {
       rclcpp::init(argc, argv);
     }
 
+    class NodeProxy;
+
+    // When constructed with a node whose use_sim_time is active, sleeps
+    // against the ROS clock so loop rates track /clock instead of wall time
+    // (rclcpp::Rate is always steady-clock). Falls back to wall pacing
+    // otherwise, so nodes behave as before when sim time is off.
     class Rate {
 
     public:
       Rate(double hz);
+      Rate(double hz, std::shared_ptr<NodeProxy> node);
       void sleep();
     private:
       rclcpp::Rate rate_;
+      rclcpp::Clock::SharedPtr clock_;
+      rclcpp::Duration period_{0, 0};
+      rclcpp::Time next_{0, 0, RCL_ROS_TIME};
     };
 
     class NodeProxy {

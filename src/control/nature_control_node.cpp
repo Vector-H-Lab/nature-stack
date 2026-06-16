@@ -189,7 +189,7 @@ int main(int argc, char *argv[]){
   float current_throttle_value = 0.0f;
   float current_steering_value = 0.0f;
   //bool user_approved = false;
-  nature::node::Rate r(rate);
+  nature::node::Rate r(rate, n);
   nature::utils::vec2 goal;
 
   while (nature::node::ok()){

@@ -43,6 +43,8 @@ def generate_launch_description():
     display_type = LaunchConfiguration('display_type')
     waypoints_file = LaunchConfiguration('waypoints_file')
     robot_description = LaunchConfiguration('robot_description')
+    enable_local_planner = LaunchConfiguration('enable_local_planner')
+    enable_control_node = LaunchConfiguration('enable_control_node')
 
     rviz_config_path = os.path.join(get_package_share_directory('nature'), 'rviz', 'nature_ros2.rviz')
 
@@ -52,6 +54,8 @@ def generate_launch_description():
         DeclareLaunchArgument('display_type', default_value='rviz', description="Type of display method to use. Values = [rviz, image]"),
         DeclareLaunchArgument('waypoints_file', default_value=os.path.join(get_package_share_directory('nature'), 'config', 'no_waypoints.yaml'), description="Path to waypoint file to use"),
         DeclareLaunchArgument('robot_description', description="URDF robot description contents"),
+        DeclareLaunchArgument('enable_local_planner', default_value='True', description="Launch the original NATURE local planner"),
+        DeclareLaunchArgument('enable_control_node', default_value='True', description="Launch the original NATURE controller"),
 
         # Elevation Grid
         DeclareLaunchArgument('use_elevation', default_value='False', description="Elevation grid - To use elevation or slope value when making occupancy grid based on heightmap."),
@@ -128,13 +132,15 @@ def generate_launch_description():
         Node(
             package='nature',
             executable='nature_bot_state_publisher_node',
-            name='state_publisher'),
+            name='state_publisher',
+            parameters=[{'use_sim_time': use_sim_time}]),
         Node(
             package='nature',
             executable='nature_perception_node',
             name='perception_node',
             output='screen',
             parameters=[{
+                'use_sim_time': use_sim_time,
                 'use_elevation': launch.substitutions.LaunchConfiguration('use_elevation'),
                 'slope_threshold': launch.substitutions.LaunchConfiguration('slope_threshold'),
                 'grid_height': launch.substitutions.LaunchConfiguration('grid_height'),
@@ -162,7 +168,9 @@ def generate_launch_description():
             executable='nature_control_node',
             name='vehicle_control_node',
             output='screen',
+            condition=launch.conditions.IfCondition(enable_control_node),
             parameters=[{
+                'use_sim_time': use_sim_time,
                 'vehicle_wheelbase': launch.substitutions.LaunchConfiguration('vehicle_wheelbase'),
                 'vehicle_max_steer_angle_degrees': launch.substitutions.LaunchConfiguration('vehicle_max_steer_angle_degrees'),
                 'steering_coefficient': launch.substitutions.LaunchConfiguration('steering_coefficient'),
@@ -181,6 +189,7 @@ def generate_launch_description():
             name='nature_global_path_node',
             output='screen',
             parameters=[{
+                'use_sim_time': use_sim_time,
                 'goal_dist': launch.substitutions.LaunchConfiguration('goal_dist'),
                 'global_lookahead': 75.0,
                 'shutdown_behavior': 2,
@@ -195,7 +204,9 @@ def generate_launch_description():
             executable='nature_local_planner_node',
             name='local_planner_node',
             output='screen',
+            condition=launch.conditions.IfCondition(enable_local_planner),
             parameters=[{
+                'use_sim_time': use_sim_time,
                 'path_look_ahead': launch.substitutions.LaunchConfiguration('path_look_ahead'),
                 'vehicle_width': launch.substitutions.LaunchConfiguration('vehicle_width'),
                 'num_paths': launch.substitutions.LaunchConfiguration('num_paths'),

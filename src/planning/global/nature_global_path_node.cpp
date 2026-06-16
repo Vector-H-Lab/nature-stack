@@ -129,7 +129,7 @@ int main(int argc, char *argv[])
   auto visualizer = nature::visualization::create_visualizer(display_type);
   nature::planning::Astar astar_planner(visualizer);
 
-  nature::node::Rate r(20.0f); // Hz
+  nature::node::Rate r(20.0f, n); // Hz
   bool shutdown_condition = false;
   int nl = 0;
   int current_waypoint = 0;

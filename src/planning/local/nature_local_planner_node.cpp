@@ -109,7 +109,7 @@ int main(int argc, char *argv[]){
     unsigned int loop_count = 0;
     float dt = 1.0f / rate;
     float elapsed_time = 0.0f;
-    nature::node::Rate rosrate(rate);
+    nature::node::Rate rosrate(rate, n);
     float path_age = 0.0f;
     float s_old = 0.0f;
     bool old_path_still_good = false;
